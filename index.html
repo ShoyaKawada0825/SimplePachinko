@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルパチンコ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="pachinko-machine">
+        <div class="machine-frame">
+            <!-- 上部パネル -->
+            <div class="top-panel">
+                <div class="title-display">パチンコ</div>
+                <div class="seven-segment-display">
+                    <div class="segment-display" id="ballCount">0100</div>
+                </div>
+            </div>
+
+            <!-- 発射口 -->
+            <div class="shooter-area">
+                <div class="shooter-tube"></div>
+                <button class="shoot-button" id="shootButton">
+                    <span class="button-text">発射</span>
+                    <span class="button-glow"></span>
+                </button>
+            </div>
+
+            <!-- パチンコ盤面 -->
+            <div class="pachinko-board" id="pachinkoBoard">
+                <div class="board-background"></div>
+                <div class="pins" id="pins"></div>
+                <div class="hit-hole" id="hitHole">
+                    <div class="hole-glow"></div>
+                    <div class="hole-label">当たり</div>
+                </div>
+                <div class="miss-hole" id="missHole">
+                    <div class="hole-label">ハズレ</div>
+                </div>
+            </div>
+
+            <!-- 結果表示 -->
+            <div class="result-panel">
+                <div class="result-message" id="resultMessage"></div>
+                <div class="neon-line"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

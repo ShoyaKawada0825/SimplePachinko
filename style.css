@@ -1,0 +1,490 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'MS Gothic', 'MS PGothic', 'Yu Gothic', 'Meiryo', sans-serif;
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.pachinko-machine {
+    width: 100%;
+    max-width: 600px;
+    perspective: 1000px;
+}
+
+.machine-frame {
+    background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+    border: 8px solid #333;
+    border-radius: 20px;
+    box-shadow: 
+        0 0 30px rgba(255, 0, 150, 0.3),
+        inset 0 0 50px rgba(0, 0, 0, 0.8),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    padding: 20px;
+    position: relative;
+}
+
+.machine-frame::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 150, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 150, 255, 0.1) 0%, transparent 50%);
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+/* 上部パネル */
+.top-panel {
+    background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+    border: 3px solid #444;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.title-display {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff00ff;
+    text-shadow: 
+        0 0 10px #ff00ff,
+        0 0 20px #ff00ff,
+        0 0 30px #ff00ff;
+    letter-spacing: 3px;
+}
+
+.seven-segment-display {
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 5px;
+    padding: 8px 15px;
+    box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.3);
+}
+
+.segment-display {
+    font-family: 'Courier New', monospace;
+    font-size: 32px;
+    font-weight: bold;
+    color: #00ff00;
+    text-shadow: 
+        0 0 5px #00ff00,
+        0 0 10px #00ff00;
+    letter-spacing: 4px;
+}
+
+/* 発射口エリア */
+.shooter-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 100%);
+    border-radius: 10px;
+    border: 2px solid #444;
+}
+
+.shooter-tube {
+    flex: 1;
+    height: 40px;
+    background: linear-gradient(90deg, #333 0%, #555 50%, #333 100%);
+    border-radius: 20px;
+    border: 2px solid #222;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+.shooter-tube::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shine 2s infinite;
+}
+
+@keyframes shine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.shoot-button {
+    background: linear-gradient(180deg, #ff3333 0%, #cc0000 100%);
+    color: white;
+    border: 3px solid #ff6666;
+    padding: 15px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 
+        0 5px 15px rgba(255, 0, 0, 0.5),
+        inset 0 2px 5px rgba(255, 255, 255, 0.3);
+    transition: all 0.2s ease;
+    overflow: hidden;
+}
+
+.shoot-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 8px 20px rgba(255, 0, 0, 0.7),
+        inset 0 2px 5px rgba(255, 255, 255, 0.4);
+}
+
+.shoot-button:active {
+    transform: translateY(0);
+    box-shadow: 
+        0 2px 5px rgba(255, 0, 0, 0.5),
+        inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.shoot-button:disabled {
+    background: #555;
+    border-color: #666;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.button-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transition: width 0.3s, height 0.3s;
+}
+
+.shoot-button:active .button-glow {
+    width: 200px;
+    height: 200px;
+}
+
+/* パチンコ盤面 */
+.pachinko-board {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border: 4px solid #444;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    min-height: 400px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+        inset 0 0 50px rgba(0, 0, 0, 0.8),
+        inset 0 0 100px rgba(0, 50, 100, 0.3);
+}
+
+.board-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 30% 30%, rgba(255, 0, 150, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(0, 150, 255, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.pins {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+
+.pin {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+    border-radius: 50%;
+    box-shadow: 
+        0 0 10px rgba(255, 255, 255, 0.8),
+        0 2px 5px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* 当たり穴 */
+.hit-hole {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #ff00ff 0%, #9900cc 100%);
+    border-radius: 50%;
+    border: 4px solid #ff66ff;
+    box-shadow: 
+        0 0 20px #ff00ff,
+        0 0 40px #ff00ff,
+        inset 0 0 20px rgba(255, 0, 255, 0.5);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: hitHolePulse 2s ease-in-out infinite;
+}
+
+@keyframes hitHolePulse {
+    0%, 100% {
+        box-shadow: 
+            0 0 20px #ff00ff,
+            0 0 40px #ff00ff,
+            inset 0 0 20px rgba(255, 0, 255, 0.5);
+    }
+    50% {
+        box-shadow: 
+            0 0 30px #ff00ff,
+            0 0 60px #ff00ff,
+            inset 0 0 30px rgba(255, 0, 255, 0.7);
+    }
+}
+
+.hit-hole .hole-glow {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    animation: rotate 3s linear infinite;
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.hit-hole .hole-label {
+    position: relative;
+    z-index: 1;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+/* ハズレ穴 */
+.miss-hole {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, #333 0%, #000 100%);
+    border-radius: 50%;
+    border: 3px solid #555;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.miss-hole .hole-label {
+    color: #888;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* 玉 */
+.ball {
+    width: 18px;
+    height: 18px;
+    background: radial-gradient(circle at 30% 30%, #fff, #ff3333);
+    border-radius: 50%;
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.5),
+        inset -3px -3px 5px rgba(0, 0, 0, 0.3),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.5);
+    z-index: 10;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.ball.falling {
+    animation: fall 2.5s ease-in forwards;
+}
+
+@keyframes fall {
+    0% {
+        top: 60px;
+        opacity: 1;
+        transform: translateX(-50%) rotate(0deg);
+    }
+    100% {
+        top: calc(100% - 100px);
+        opacity: 0.8;
+        transform: translateX(-50%) rotate(360deg);
+    }
+}
+
+.ball.into-hit-hole {
+    animation: intoHitHole 0.5s ease-out forwards;
+}
+
+@keyframes intoHitHole {
+    0% {
+        top: calc(100% - 100px);
+        left: 50%;
+        transform: translateX(-50%) scale(1);
+    }
+    100% {
+        top: calc(100% - 60px);
+        left: 50%;
+        transform: translateX(-50%) scale(0.3);
+        opacity: 0;
+    }
+}
+
+.ball.into-miss-hole {
+    animation: intoMissHole 0.5s ease-out forwards;
+}
+
+@keyframes intoMissHole {
+    0% {
+        top: calc(100% - 100px);
+        left: 50%;
+        transform: translateX(-50%) scale(1);
+    }
+    100% {
+        top: calc(100% - 60px);
+        left: 20px;
+        transform: translateX(0) scale(0.2);
+        opacity: 0;
+    }
+}
+
+/* 結果パネル */
+.result-panel {
+    background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+    border: 3px solid #444;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+.result-message {
+    font-size: 28px;
+    font-weight: bold;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.result-message.hit {
+    color: #ff00ff;
+    text-shadow: 
+        0 0 10px #ff00ff,
+        0 0 20px #ff00ff,
+        0 0 30px #ff00ff;
+    animation: hitPulse 0.5s ease-in-out;
+}
+
+.result-message.miss {
+    color: #888;
+    text-shadow: 0 0 5px rgba(136, 136, 136, 0.5);
+}
+
+@keyframes hitPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+.neon-line {
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent 0%,
+        #ff00ff 20%,
+        #00ffff 50%,
+        #ff00ff 80%,
+        transparent 100%);
+    margin-top: 10px;
+    box-shadow: 0 0 10px #ff00ff;
+    animation: neonFlow 2s linear infinite;
+}
+
+@keyframes neonFlow {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* レスポンシブ */
+@media (max-width: 480px) {
+    .machine-frame {
+        padding: 15px;
+    }
+
+    .title-display {
+        font-size: 18px;
+    }
+
+    .segment-display {
+        font-size: 24px;
+    }
+
+    .shoot-button {
+        padding: 12px 30px;
+        font-size: 18px;
+    }
+
+    .pachinko-board {
+        min-height: 300px;
+    }
+
+    .hit-hole {
+        width: 60px;
+        height: 60px;
+    }
+
+    .miss-hole {
+        width: 50px;
+        height: 50px;
+    }
+
+    .result-message {
+        font-size: 22px;
+    }
+}
